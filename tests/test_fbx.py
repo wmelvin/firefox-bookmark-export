@@ -383,6 +383,35 @@ def test_outputs_w_rm_prev(setup_tmp_source_and_output, capsys, monkeypatch):
     assert len(cp_files) == 5
 
 
+def test_outputs_w_rm_prev_no_cp(setup_tmp_source_and_output, capsys, monkeypatch):
+    def fake_get_asof_date(use_mtime: bool, places_file: Path, counter=[0]) -> datetime:  # noqa: B006
+        counter[0] += 1
+        return datetime(2025, 1, 2, 3, counter[0], 5)
+
+    monkeypatch.setattr("fbx.get_asof_date", fake_get_asof_date)
+
+    src_file, out_dir = setup_tmp_source_and_output
+    # out_name = "test-fbx-output.md"
+    args = [
+        "--places-file",
+        str(src_file),
+        "--output-folder",
+        str(out_dir),
+        "--host-name",
+        "test_host",
+        "--md",
+        "--by-date",
+        "--rm-prev",
+        "--csv",
+    ]
+    result = fbx.main(args)
+    captured = capsys.readouterr()
+    assert result == 0
+    assert "Done." in captured.out
+    out_files = [x for x in out_dir.glob("*") if x.is_file()]
+    assert len(out_files) == 5
+
+
 def test_db_output(setup_tmp_source_and_output, capsys):
     #  Maybe this test does too much, but it seems to make sense to chain
     #  these operations instead of fiddling with a bunch of extra setup just

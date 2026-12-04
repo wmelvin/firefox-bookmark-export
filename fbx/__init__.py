@@ -17,7 +17,7 @@ from urllib.parse import urlparse
 app_name = "fbx"
 
 #  Using calver (YYYY.0M.MICRO).
-__version__ = "2026.11.1"
+__version__ = "2026.12.1"
 
 app_title = f"{app_name} (v{__version__})"
 
@@ -893,9 +893,10 @@ def get_asof_date(use_mtime: bool, places_file: Path) -> datetime:
 
 
 def remove_previous_files(from_path: Path, base_name: str) -> None:
-    for f in from_path.glob(f"{base_name}*"):
-        print(f"Removing '{f}'")
-        f.unlink()
+    if from_path:
+        for f in from_path.glob(f"{base_name}*"):
+            print(f"Removing '{f}'")
+            f.unlink()
 
 
 def main(arglist=None):  # noqa: PLR0912
